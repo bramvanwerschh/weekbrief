@@ -47,7 +47,7 @@ def edition_md(e):
 
     def item(i):
         lines = [f"### [{i['title']}]({i['url']})",
-                 f"*{THEMES.get(i.get('theme'), i.get('theme', ''))} · {i.get('kind', '')}*  ",
+                 f"*{THEMES.get(i.get('theme'), i.get('theme', ''))} · {i.get('kind', '')}{' · jouw tip' if i.get('fromUser') else ''}*  ",
                  f"{i.get('authors', '')} · {i.get('source', '')} · {i.get('date', '')}  ", "",
                  i.get("summary", ""), ""]
         if i.get("why"):
@@ -85,7 +85,10 @@ def main():
                    "(voor als de site niet opent)", ""]
     readme += ["## Hoe het werkt", "",
                "- Op de site vink je items af als gelezen en geef je scores voor relevantie en kwaliteit. "
-               "Die blijven in je browser tot je op **Scores insturen** drukt; dat opent een GitHub-issue dat je alleen nog hoeft te versturen.",
+               "Zonder koppeling blijven ze in je browser tot je op **Scores insturen** drukt.",
+               f"- Zelf een paper aandragen kan op de site of met [dit formulier](https://github.com/{OWNER}/{REPO}/issues/new?template=tip.yml). "
+               "Het komt de maandag erna in de editie onder \"Jouw tip\".",
+               "- Koppel je de site eenmalig met een GitHub-token (alleen Issues: Read and write op deze repository), dan worden scores bij elke klik opgeslagen.",
                "- Elke maandag leest een geplande Claude-taak de open issues, werkt `scores/history.json`, "
                "`config/topics.json` en `profile.json` bij, en zet een nieuwe editie in `editions/`.",
                "- De instructies voor die taak staan in [WEEKLY.md](WEEKLY.md).", "",

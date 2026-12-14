@@ -1,0 +1,27 @@
+name: Paper aandragen
+description: Een paper, rapport of post die in de weekbrief past
+title: "Tip: "
+body:
+  - type: input
+    id: link
+    attributes:
+      label: Link, DOI of titel
+      placeholder: https://www.nber.org/papers/w...
+    validations:
+      required: true
+  - type: dropdown
+    id: thema
+    attributes:
+      label: Thema
+      options:
+        - Weet ik niet
+        - AI & werk
+        - Duurzaamheid
+        - Demografie
+        - Circulaire economie
+        - ESG-rapportage
+  - type: textarea
+    id: waarom
+    attributes:
+      label: Waarom interessant
+      description: Optioneel. Helpt de selectie om meer van dit soort werk te vinden.

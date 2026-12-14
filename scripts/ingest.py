@@ -5,6 +5,7 @@ Gebruik:
     | python3 scripts/ingest.py --owner bramvanwerschh
 Schrijft scores/history.json en config/topics.json bij en print de issuenummers die verwerkt zijn
 (één per regel), zodat die daarna gesloten kunnen worden. Alleen issues van de eigenaar tellen mee.
+Tips ("Tip: ..."-issues, van de site of het issue-formulier) gaan naar config/tips.json onder "pending".
 Issues van de site bevatten een ```json-blok; handmatig ingevulde scoreregels
 ("- 2026-w51-03 · ... · gelezen: ja · relevantie: 4 · kwaliteit: 5 · notitie: ...") worden ook gelezen.
 """
@@ -74,6 +75,34 @@ def manual_lines(body):
     return found
 
 
+def form_sections(body):
+    """Leest de secties van een GitHub-issueformulier: '### Kop' gevolgd door de waarde."""
+    out, key = {}, None
+    for line in body.splitlines():
+        m = re.match(r"^###\s+(.+?)\s*$", line)
+        if m:
+            key = m.group(1).strip().lower()
+            out[key] = []
+        elif key is not None:
+            out[key].append(line)
+    return {k: "\n".join(v).strip() for k, v in out.items() if "\n".join(v).strip() not in ("", "_No response_")}
+
+
+def tip_from(body, data):
+    if data and data.get("type") == "tip":
+        return {"source": str(data.get("source", "")).strip()[:500],
+                "theme": data.get("theme") if data.get("theme") in THEMES else "",
+                "note": str(data.get("note", "")).strip()[:800]}
+    f = form_sections(body)
+    src = next((v for k, v in f.items() if k.startswith(("link", "bron"))), "")
+    theme_txt = next((v for k, v in f.items() if k.startswith("thema")), "").lower()
+    names = {"ai & werk": "ai", "duurzaamheid": "duurzaam", "demografie": "demo",
+             "circulaire economie": "circulair", "esg-rapportage": "esg"}
+    theme = names.get(theme_txt.strip(), "")
+    note = next((v for k, v in f.items() if k.startswith("waarom")), "")
+    return {"source": src.strip()[:500], "theme": theme, "note": note.strip()[:800]} if src.strip() else None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--owner", required=True)
@@ -83,6 +112,9 @@ def main():
     hist.setdefault("ratings", {})
     topics = read(ROOT / "config" / "topics.json", {"themes": {t: True for t in THEMES}, "extra": ""})
     meta = item_meta()
+    tips = read(ROOT / "config" / "tips.json", {"pending": [], "done": []})
+    tips.setdefault("pending", []); tips.setdefault("done", [])
+    known = {t.get("source") for t in tips["pending"] + tips["done"]}
     done = []
     for iss in sorted(issues, key=lambda i: i.get("number", 0)):
         if (iss.get("author") or {}).get("login", "").lower() != a.owner.lower():
@@ -102,6 +134,14 @@ def main():
             topics["extra"] = str(data.get("extra", ""))[:500]
             topics["updated"] = time.strftime("%Y-%m-%d")
             done.append(iss["number"])
+            continue
+        if title.startswith("tip"):
+            tip = tip_from(body, data)
+            if tip:
+                if tip["source"] not in known:
+                    tips["pending"].append({**tip, "issue": iss["number"], "added": time.strftime("%Y-%m-%d")})
+                    known.add(tip["source"])
+                done.append(iss["number"])
             continue
         if not title.startswith("scores"):
             continue
@@ -124,6 +164,7 @@ def main():
     (ROOT / "scores").mkdir(exist_ok=True)
     (ROOT / "scores" / "history.json").write_text(json.dumps(hist, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (ROOT / "config" / "topics.json").write_text(json.dumps(topics, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (ROOT / "config" / "tips.json").write_text(json.dumps(tips, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for n in done:
         print(n)
 
