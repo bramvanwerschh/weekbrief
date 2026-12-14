@@ -4,7 +4,7 @@ Elke maandagochtend 10 tot 15 nieuwe economische papers, rapporten en posts over
 
 **Lezen:** [https://bramvanwerschh.github.io/weekbrief/](https://bramvanwerschh.github.io/weekbrief/)
 
-**Laatste editie als tekst:** [Week 51 · startnummer](editions/2026-w51.md) (voor als de site niet opent)
+**Laatste editie als tekst:** [Week 51 · halfjaaroverzicht](editions/2026-w51.md) (voor als de site niet opent)
 
 ## Hoe het werkt
 
@@ -14,4 +14,4 @@ Elke maandagochtend 10 tot 15 nieuwe economische papers, rapporten en posts over
 
 ## Archief
 
-- [Week 51 · startnummer](editions/2026-w51.md) · 2026-12-14 · 15 items
+- [Week 51 · halfjaaroverzicht](editions/2026-w51.md) · 2026-12-14 · 21 items
